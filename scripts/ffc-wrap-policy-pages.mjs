@@ -137,7 +137,8 @@ function lift(url, up) {
  * correct under a Pages basePath.
  */
 export function liftRelativeUrls(html, depth) {
-  const up = '../'.repeat(depth);
+  // A string is an absolute prefix, for a page served at any depth (404.html).
+  const up = typeof depth === 'string' ? depth : '../'.repeat(depth);
   if (!up) return html;
   return String(html)
     .replace(URL_ATTRS, (m, a, q, v) => `${a}${q}${lift(v, up)}${q}`)
@@ -216,6 +217,23 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
   return out;
 }
 
+/**
+ * GitHub Pages serves 404.html at whatever address was asked for, so its URLs
+ * need the site's absolute base, read from the page's own /_next/ scripts.
+ */
+export function wrapNotFoundPage(shellHtml, notFoundHtml) {
+  const m = /<script\b[^>]*\ssrc=["']([^"']*\/)_next\/static\//i.exec(String(notFoundHtml));
+  if (!m) return null;
+  const wrapped = wrapPolicyPage(shellHtml, notFoundHtml, '', m[1]);
+  return (
+    wrapped &&
+    wrapped.replace(
+      'max-width:860px;margin:40px auto;padding:0 20px;',
+      'width:80%;max-width:1080px;min-height:260px;margin:0 auto;padding:58px 0;',
+    )
+  );
+}
+
 /** A page Next.js rendered (it loads /_next/ chunks), not a cloned WordPress page. */
 export function isNextBuilt(html) {
   return /<script\b[^>]*\ssrc=["'][^"']*\/_next\/static\//i.test(String(html));
@@ -245,6 +263,15 @@ export function wrapPolicyPages(outDir) {
       writeFileSync(p, wrapped);
       if (!done.includes(route)) done.push(route);
     }
+  }
+  for (const p of [join(outDir, '404.html'), join(outDir, '404', 'index.html')]) {
+    if (!existsSync(p)) continue;
+    const page = readFileSync(p, 'utf8');
+    if (page.includes(`id="${WRAP_MARKER}"`)) continue;
+    const wrapped = wrapNotFoundPage(shell, page);
+    if (!wrapped) continue;
+    writeFileSync(p, wrapped);
+    if (!done.includes('404')) done.push('404');
   }
   return done;
 }
