@@ -62,11 +62,22 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Determine base path
+        id: basepath
+        # With public/CNAME the site is at a domain's root; without it the copy
+        # is reviewed at freeforcharity.github.io/<repo>/. The captured pages use
+        # relative addresses and work at both; only the Next-built pages need this.
+        run: |
+          if [ -s public/CNAME ]; then
+            echo "value=" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=/${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build with Next.js
         run: pnpm run build
         env:
-          # Empty basePath: deploys to custom domain at root.
-          NEXT_PUBLIC_BASE_PATH: ''
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.basepath.outputs.value }}
 
       - name: Upload artifact for Pages
         uses: actions/upload-pages-artifact@v4
