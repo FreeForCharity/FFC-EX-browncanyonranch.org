@@ -19,6 +19,7 @@ test('Join tells a paying member to apply and pay by PayPal or check', async ({ 
   await submitJoin(page)
   const next = page.locator('.ffc-mail-note')
   await expect(next).toContainText('Two steps left')
+  await expect(next).toContainText('secretary@browncanyonranch.org')
   await expect(next).toContainText('Pay $37.50.')
   const href = await next.getByRole('link', { name: 'Pay $37.50 with PayPal' }).getAttribute('href')
   const pay = new URL(href || '')
@@ -54,6 +55,7 @@ test('Contact checks its fields, then offers the finished message', async ({ pag
   await page.fill('#et_pb_contact_message_0', 'Is the ranch open on Sunday?')
   await send.click()
   await expect(page.locator('.ffc-mail-note')).toContainText('One step left')
+  await expect(page.locator('.ffc-mail-note')).toContainText('info@browncanyonranch.org')
   await expect(page.getByRole('button', { name: 'Copy the message' })).toBeVisible()
 })
 
@@ -68,4 +70,14 @@ test('The printable application opens from Join and Visitor Info', async ({ page
     await expect(page.getByRole('button', { name: 'Print this application' })).toBeVisible()
     await expect(page.locator('address')).toContainText('P.O. Box 996')
   }
+})
+
+test('Visitor Info has no links to sites that are gone or changed hands', async ({ page }) => {
+  await page.goto('/visitors/')
+  await expect(page.locator('a[href*="theadventurerr.com"]')).toHaveCount(0)
+  await expect(page.locator('a[href*="kentuckycamp.org/Links/"]')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Local Hikes: Kentucky Camp' })).toHaveAttribute(
+    'href',
+    'https://www.arizonahighways.com/kentucky-camp'
+  )
 })

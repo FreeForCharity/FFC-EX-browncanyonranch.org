@@ -2,7 +2,9 @@
    visitor's own email app with the answers filled in, addressed to the charity,
    and a panel under the form says what is left to do. */
 ;(function () {
-  var TO = 'info@browncanyonranch.org'
+  // The WordPress Join form wrote to the secretary, the Contact form to info@.
+  var JOIN_TO = 'secretary@browncanyonranch.org'
+  var CONTACT_TO = 'info@browncanyonranch.org'
   var ACCENT = '#c9511b'
   // Same PayPal payment as the WordPress Join form: account, item name, donation type.
   var PAYPAL_ACCOUNT = 'membership@browncanyonranch.org'
@@ -70,7 +72,7 @@
     step.appendChild(
       document.createTextNode(
         'Your email app should open with it filled in. Press send there. If nothing opens, copy it and email it to ' +
-          TO +
+          message.to +
           '.'
       )
     )
@@ -81,7 +83,7 @@
     })
     var copy = button('Copy the ' + thing)
     copy.addEventListener('click', function () {
-      copyText('To: ' + TO + '\nSubject: ' + message.subject + '\n\n' + message.lines.join('\n'), function (ok) {
+      copyText('To: ' + message.to + '\nSubject: ' + message.subject + '\n\n' + message.lines.join('\n'), function (ok) {
         copy.textContent = ok ? 'Copied' : 'Copying did not work'
       })
     })
@@ -188,6 +190,7 @@
     var place = [byId('field_hcx5e_city'), byId('field_hcx5e_state'), byId('field_hcx5e_zip')]
     var name = byId('field_bqxm2') + ' ' + byId('field_olbwm')
     return {
+      to: JOIN_TO,
       total: total,
       subject: 'Membership application: ' + name,
       lines: [
@@ -206,6 +209,7 @@
   }
   function contactMessage() {
     return {
+      to: CONTACT_TO,
       subject: 'Website message from ' + byId('et_pb_contact_name_0'),
       lines: [
         byId('et_pb_contact_message_0'),
@@ -234,7 +238,7 @@
       var message = isJoin ? joinMessage() : contactMessage()
       message.href =
         'mailto:' +
-        TO +
+        message.to +
         '?subject=' +
         encodeURIComponent(message.subject) +
         '&body=' +
