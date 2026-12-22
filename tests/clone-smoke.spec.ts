@@ -49,7 +49,7 @@ for (const path of PAGES) {
       'href',
       'https://freeforcharity.org/'
     )
-    await expect(footer.getByRole('link', { name: 'How to edit this site' })).toBeVisible()
+    await expect(footer.getByRole('link', { name: 'Manage this site' })).toBeVisible()
     expect((await page.locator('body').innerText()).trim().length).toBeGreaterThan(20)
     expect(legacy).toEqual([])
     expect(broken).toEqual([])
