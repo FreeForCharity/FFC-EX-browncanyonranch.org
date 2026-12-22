@@ -44,7 +44,12 @@ for (const path of PAGES) {
     const res = await page.goto(path)
     expect(res?.status() ?? 0).toBeLessThan(400)
     await expect(page.locator('#ffc-standard-footer')).toHaveCount(1)
-    await expect(page.locator('#ffc-standard-footer')).toContainText('Free For Charity')
+    const footer = page.locator('#ffc-standard-footer')
+    await expect(footer.getByRole('link', { name: 'Free For Charity' })).toHaveAttribute(
+      'href',
+      'https://freeforcharity.org/'
+    )
+    await expect(footer.getByRole('link', { name: 'How to edit this site' })).toBeVisible()
     expect((await page.locator('body').innerText()).trim().length).toBeGreaterThan(20)
     expect(legacy).toEqual([])
     expect(broken).toEqual([])
