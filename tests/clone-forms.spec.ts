@@ -51,3 +51,16 @@ test('Contact checks its fields, then offers the finished message', async ({ pag
   await expect(page.locator('.ffc-mail-note')).toContainText('One step left')
   await expect(page.getByRole('button', { name: 'Copy the message' })).toBeVisible()
 })
+
+test('The printable application opens from Join and Visitor Info', async ({ page }) => {
+  for (const [from, name] of [
+    ['/join/', 'download and print the application'],
+    ['/visitors/', 'Brown Canyon Ranch Membership Renewal'],
+  ]) {
+    await page.goto(from)
+    await page.getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { name: 'Membership level' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Print this application' })).toBeVisible()
+    await expect(page.locator('address')).toContainText('P.O. Box 996')
+  }
+})

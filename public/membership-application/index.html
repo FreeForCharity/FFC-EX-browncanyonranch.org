@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Membership Application | Friends Of The Brown Canyon Ranch</title>
+<meta name="description" content="Printable membership application for the Friends of Brown Canyon Ranch." />
+<link rel="canonical" href="https://browncanyonranch.org/membership-application/" />
+<style>
+  body { margin: 0; background: #f4f4f4; color: #222; font: 16px/1.5 Georgia, serif; }
+  main { max-width: 44rem; margin: 24px auto; padding: 32px; background: #fff; box-sizing: border-box; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; line-height: 1.25; }
+  h2 { margin: 24px 0 8px; font-size: 1.15rem; }
+  p { margin: 0 0 10px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; font-family: sans-serif; }
+  .bar a, .bar button { padding: 10px 18px; border: 1px solid #a63f12; background: #fff; color: #a63f12; font: 600 1rem sans-serif; text-decoration: none; cursor: pointer; }
+  .bar button { background: #a63f12; color: #fff; }
+  .levels { margin: 0; padding: 0; list-style: none; }
+  .levels li { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+  .levels li::before { content: ''; width: 14px; height: 14px; border: 1.5px solid #222; flex: none; }
+  .levels span { min-width: 8rem; }
+  .line { display: flex; align-items: flex-end; gap: 10px; margin-top: 18px; }
+  .line::after { content: ''; flex: 1; border-bottom: 1px solid #222; }
+  address { font-style: normal; }
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    main { margin: 0; padding: 0; max-width: none; }
+    .bar, #ffc-standard-footer { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <button type="button" onclick="window.print()">Print this application</button>
+    <a href="../join/">Back to Join</a>
+  </div>
+  <h1>Friends of Brown Canyon Ranch</h1>
+  <p>Membership application</p>
+
+  <h2>Membership level</h2>
+  <ul class="levels">
+    <li><span>Individual</span> $10.00</li>
+    <li><span>Family</span> $15.00</li>
+    <li><span>Contributing</span> $30.00</li>
+    <li><span>Supporting</span> $50.00</li>
+    <li><span>Student</span> Free</li>
+  </ul>
+  <div class="line">Additional donation $</div>
+  <div class="line">Total enclosed $</div>
+
+  <h2>Your details</h2>
+  <div class="line">Name</div>
+  <div class="line">Address</div>
+  <div class="line">City, state, zip</div>
+  <div class="line">Phone</div>
+  <div class="line">Email</div>
+
+  <h2>Mail it with your check</h2>
+  <p>Make the check out to Friends of the Brown Canyon Ranch and send both to:</p>
+  <address>FBCR<br />P.O. Box 996<br />Hereford, AZ 85615</address>
+  <p style="margin-top: 20px">The Friends of Brown Canyon Ranch is a chapter of the Coronado National Forest Heritage Society, a 501(c)(3) organization.</p>
+</main>
+<footer id="ffc-standard-footer" style="clear:both;font-size:14px;line-height:1.6;text-align:center;padding:14px 12px;position:relative;z-index:1"><nav aria-label="Policies" style="margin-bottom:6px"><a href="../privacy-policy/" style="color:inherit;text-decoration:underline;margin:0 .5em">Privacy Policy</a><a href="../terms-of-service/" style="color:inherit;text-decoration:underline;margin:0 .5em">Terms of Service</a></nav><p style="margin:0">&copy; 2026 | Supported by <a href="https://freeforcharity.org/" style="color:inherit;text-decoration:underline">Free For Charity</a> | <a href="https://github.com/FreeForCharity/FFC-EX-browncanyonranch.org#manage-this-site" style="color:inherit;text-decoration:underline">Manage this site</a></p></footer>
+</body>
+</html>
