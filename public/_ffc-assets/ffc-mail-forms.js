@@ -115,27 +115,19 @@
   function payStep(message) {
     var step = make('div')
     step.appendChild(make('strong', 'Pay ' + message.total + '. '))
-    step.appendChild(document.createTextNode('Pay online with PayPal or a card, or mail a check.'))
+    step.appendChild(
+      document.createTextNode(
+        "PayPal's own page should be open in a new tab. You can pay there with PayPal or a card. If it isn't open, use this button."
+      )
+    )
     var row = make('div')
-    var pay = button('Pay ' + message.total + ' with PayPal', payPalUrl(message))
+    var pay = button('Pay ' + message.total + ' on PayPal', payPalUrl(message))
     pay.target = '_blank'
     pay.rel = 'noopener'
     pay.style.background = '#a63f12'
     pay.style.color = '#fff'
     row.appendChild(pay)
     step.appendChild(row)
-    step.appendChild(
-      make(
-        'p',
-        'By check: make it out to Friends of the Brown Canyon Ranch and send it to:',
-        'margin:14px 0 0;padding:0'
-      )
-    )
-    var address = make('div', '', 'margin-top:6px')
-    ;['FBCR', 'P.O. Box 996', 'Hereford, AZ 85615'].forEach(function (line) {
-      address.appendChild(make('div', line))
-    })
-    step.appendChild(address)
     return step
   }
   function showNext(form, message, isJoin) {
@@ -244,6 +236,12 @@
         '&body=' +
         encodeURIComponent(message.lines.join('\r\n'))
       window.location.href = message.href
+      // Like the WordPress form, Join goes on to PayPal. A new tab keeps the
+      // application on this page in case the email app did not open.
+      if (isJoin && /[1-9]/.test(message.total)) {
+        var tab = window.open(payPalUrl(message), '_blank')
+        if (tab) tab.opener = null
+      }
       showNext(form, message, isJoin)
     },
     true

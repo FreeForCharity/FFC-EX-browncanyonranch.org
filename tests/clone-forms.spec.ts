@@ -14,19 +14,28 @@ async function fillJoin(page: Page, level: string, donation: string) {
 
 const submitJoin = (page: Page) => page.locator('#form_join button[type="submit"]').click()
 
-test('Join tells a paying member to apply and pay by PayPal or check', async ({ page }) => {
+test('Join opens the PayPal page for a paying member and keeps the application', async ({
+  page,
+  context,
+}) => {
+  await context.route('https://www.paypal.com/**', (route) => route.fulfill({ body: 'PayPal' }))
   await fillJoin(page, 'Contributing ($30.00)', '7.50')
+  const popup = page.waitForEvent('popup')
   await submitJoin(page)
+  const payPal = await popup
+  await payPal.waitForURL('https://www.paypal.com/**')
+  const pay = new URL(payPal.url())
+  expect(pay.searchParams.get('cmd')).toBe('_donations')
+  expect(pay.searchParams.get('business')).toBe('membership@browncanyonranch.org')
+  expect(pay.searchParams.get('item_name')).toBe('Brown Canyon Membership')
+  expect(pay.searchParams.get('amount')).toBe('37.50')
   const next = page.locator('.ffc-mail-note')
   await expect(next).toContainText('Two steps left')
   await expect(next).toContainText('secretary@browncanyonranch.org')
-  await expect(next).toContainText('Pay $37.50.')
-  const href = await next.getByRole('link', { name: 'Pay $37.50 with PayPal' }).getAttribute('href')
-  const pay = new URL(href || '')
-  expect(pay.origin).toBe('https://www.paypal.com')
-  expect(pay.searchParams.get('business')).toBe('membership@browncanyonranch.org')
-  expect(pay.searchParams.get('amount')).toBe('37.50')
-  await expect(next).toContainText('P.O. Box 996')
+  await expect(next.getByRole('link', { name: 'Pay $37.50 on PayPal' })).toHaveAttribute(
+    'href',
+    payPal.url()
+  )
 })
 
 test('Join asks a student member for no payment', async ({ page }) => {
