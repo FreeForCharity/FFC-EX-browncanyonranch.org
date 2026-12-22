@@ -17,6 +17,8 @@
       box.className = 'ffc-mail-note'
       box.setAttribute('role', 'status')
       box.style.cssText = 'clear:both;padding:14px 0 0;font-weight:600'
+      // Divi pulls the contact form 3% left of its fields.
+      if (form.id !== 'form_join') box.style.paddingLeft = '3%'
       form.appendChild(box)
     }
     box.style.color = isError ? '#b3261e' : ''
