@@ -1,7 +1,9 @@
 /* The WordPress server that received these forms is gone. Sending opens the
-   visitor's own email app with the answers filled in, addressed to the charity. */
+   visitor's own email app with the answers filled in, addressed to the charity,
+   and a panel under the form says what is left to do. */
 ;(function () {
   var TO = 'info@browncanyonranch.org'
+  var ACCENT = '#c9511b'
 
   function visible(el) {
     return !!(el.offsetWidth || el.offsetHeight)
@@ -10,19 +12,121 @@
     var el = document.getElementById(id)
     return el ? el.value.trim() : ''
   }
-  function note(form, text, isError) {
-    var box = form.querySelector('.ffc-mail-note')
-    if (!box) {
-      box = document.createElement('p')
-      box.className = 'ffc-mail-note'
-      box.setAttribute('role', 'status')
-      box.style.cssText = 'clear:both;padding:14px 0 0;font-weight:600'
-      // Divi pulls the contact form 3% left of its fields.
-      if (form.id !== 'form_join') box.style.paddingLeft = '3%'
-      form.appendChild(box)
+  function make(tag, text, css) {
+    var el = document.createElement(tag)
+    if (text) el.textContent = text
+    if (css) el.style.cssText = css
+    return el
+  }
+  function panel(form, isError) {
+    var old = form.parentNode.querySelector('.ffc-mail-note')
+    if (old) old.remove()
+    var box = make('div', '', 'clear:both;margin:20px 0 0;line-height:1.6;outline:none')
+    box.className = 'ffc-mail-note'
+    box.setAttribute('role', isError ? 'alert' : 'status')
+    box.tabIndex = -1
+    // Divi pulls the contact form 3% left of its fields.
+    if (form.id !== 'form_join') box.style.marginLeft = '3%'
+    if (isError) {
+      box.style.color = '#b3261e'
+      box.style.fontWeight = '600'
+    } else {
+      box.style.cssText += ';padding:18px 20px;background:#f4f4f4;border-left:4px solid ' + ACCENT
     }
-    box.style.color = isError ? '#b3261e' : ''
-    box.textContent = text
+    form.parentNode.insertBefore(box, form.nextSibling)
+    return box
+  }
+  function button(text) {
+    var css =
+      'display:inline-block;margin:10px 10px 0 0;padding:8px 16px;border:1px solid ' +
+      ACCENT +
+      ';background:#fff;color:#a63f12;font:inherit;font-weight:600;cursor:pointer;text-decoration:none'
+    var el = make('button', text, css)
+    el.type = 'button'
+    return el
+  }
+  function copyText(text, done) {
+    function fallback() {
+      var area = make('textarea', '', 'position:fixed;top:0;opacity:0')
+      area.value = text
+      document.body.appendChild(area)
+      area.select()
+      var ok = document.execCommand('copy')
+      area.remove()
+      done(ok)
+    }
+    if (!navigator.clipboard) return fallback()
+    navigator.clipboard.writeText(text).then(function () {
+      done(true)
+    }, fallback)
+  }
+  function heading(text) {
+    return make('p', text, 'margin:0 0 6px;padding:0;font-weight:700;font-size:1.15em')
+  }
+  function sendStep(message, thing) {
+    var step = make('div')
+    step.appendChild(make('strong', 'Send your ' + thing + '. '))
+    step.appendChild(
+      document.createTextNode(
+        'Your email app should open with it filled in. Press send there. If nothing opens, copy it and email it to ' +
+          TO +
+          '.'
+      )
+    )
+    var row = make('div')
+    var open = button('Open my email app')
+    open.addEventListener('click', function () {
+      window.location.href = message.href
+    })
+    var copy = button('Copy the ' + thing)
+    copy.addEventListener('click', function () {
+      copyText('To: ' + TO + '\nSubject: ' + message.subject + '\n\n' + message.lines.join('\n'), function (ok) {
+        copy.textContent = ok ? 'Copied' : 'Copying did not work'
+      })
+    })
+    row.appendChild(open)
+    row.appendChild(copy)
+    step.appendChild(row)
+    return step
+  }
+  function payStep(total) {
+    var step = make('div')
+    step.appendChild(make('strong', 'Mail your check for ' + total + '. '))
+    step.appendChild(
+      document.createTextNode('Make it out to Friends of the Brown Canyon Ranch and send it to:')
+    )
+    var address = make('div', '', 'margin-top:6px')
+    ;['FBCR', 'P.O. Box 996', 'Hereford, AZ 85615'].forEach(function (line) {
+      address.appendChild(make('div', line))
+    })
+    step.appendChild(address)
+    return step
+  }
+  function showNext(form, message, isJoin) {
+    var box = panel(form, false)
+    if (!isJoin) {
+      box.appendChild(heading('One step left'))
+      box.appendChild(sendStep(message, 'message'))
+    } else {
+      var free = !/[1-9]/.test(message.total)
+      box.appendChild(heading(free ? 'One step left' : 'Two steps left'))
+      var list = make('ol', '', 'margin:0;padding:0 0 0 1.3em;list-style:decimal')
+      var steps = [sendStep(message, 'application')]
+      if (!free) steps.push(payStep(message.total))
+      steps.forEach(function (step, i) {
+        var li = make('li', '', i ? 'margin-top:16px' : '')
+        li.appendChild(step)
+        list.appendChild(li)
+      })
+      box.appendChild(list)
+      if (free) {
+        box.appendChild(
+          make('p', 'Student membership is free, so there is nothing to pay.', 'margin:12px 0 0;padding:0')
+        )
+      }
+    }
+    box.focus({ preventScroll: true })
+    box.scrollIntoView({ block: 'center' })
   }
   function firstProblem(form, isJoin) {
     var fields = form.querySelectorAll('[aria-required="true"],[data-required_mark="required"]')
@@ -39,18 +143,24 @@
     if (isJoin && again && again.value.trim() !== byId(email)) {
       return [again, 'The two email addresses do not match.']
     }
+    if (isJoin && !/^(\$?\s*(\d[\d,]*(\.\d{0,2})?|\.\d{1,2}))?$/.test(byId('field_kze2u'))) {
+      return [document.getElementById('field_kze2u'), 'Please enter the donation as an amount, like 25.']
+    }
     return null
   }
   function joinMessage() {
-    var total = document.querySelector('.frm_total_formatted')
+    var totalEl = document.querySelector('.frm_total_formatted')
+    var total = totalEl ? totalEl.textContent.trim() : ''
     var place = [byId('field_hcx5e_city'), byId('field_hcx5e_state'), byId('field_hcx5e_zip')]
     var name = byId('field_bqxm2') + ' ' + byId('field_olbwm')
     return {
+      total: total,
       subject: 'Membership application: ' + name,
       lines: [
         'Membership level: ' + byId('field_2p8so'),
         'Additional donation: ' + (byId('field_kze2u') || 'none'),
-        'Total: ' + (total ? total.textContent.trim() : ''),
+        'Total: ' + total,
+        'Payment: ' + (/[1-9]/.test(total) ? 'by check, in the mail' : 'none needed'),
         '',
         'Name: ' + name,
         'Address: ' + [byId('field_hcx5e_line1'), byId('field_hcx5e_line2')].filter(Boolean).join(', '),
@@ -83,23 +193,20 @@
       e.stopImmediatePropagation()
       var problem = firstProblem(form, isJoin)
       if (problem) {
-        note(form, problem[1], true)
+        panel(form, true).textContent = problem[1]
         problem[0].focus()
         return
       }
-      var m = isJoin ? joinMessage() : contactMessage()
-      window.location.href =
+      var message = isJoin ? joinMessage() : contactMessage()
+      message.href =
         'mailto:' +
         TO +
         '?subject=' +
-        encodeURIComponent(m.subject) +
+        encodeURIComponent(message.subject) +
         '&body=' +
-        encodeURIComponent(m.lines.join('\r\n'))
-      note(
-        form,
-        'Your email app should open with this message ready. Press send there to finish. ' +
-          'If nothing opens, please write to ' + TO + '.'
-      )
+        encodeURIComponent(message.lines.join('\r\n'))
+      window.location.href = message.href
+      showNext(form, message, isJoin)
     },
     true
   )
