@@ -2,30 +2,20 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Page Not Found',
+  title: 'Page not found',
   robots: { index: false, follow: false },
 }
 
+// Styled by the captured site's own CSS once ffc-wrap-policy-pages.mjs has put
+// it inside the site's header and footer.
 export default function NotFound() {
   return (
-    <main className="min-h-[60vh] flex items-center justify-center px-6 py-20">
-      <div className="text-center max-w-md">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[var(--bcr-adobe)]">
-          404
-        </p>
-        <h1 className="mt-3 text-3xl md:text-4xl font-bold text-[var(--bcr-ink)]">
-          We couldn&apos;t find that page.
-        </h1>
-        <p className="mt-4 text-base text-[var(--bcr-stone)]">
-          The link may be old, or the page may have moved. Try heading back to our home page.
-        </p>
-        <Link
-          href="/"
-          className="mt-8 inline-flex items-center justify-center px-6 py-3 rounded-md font-semibold bg-[var(--bcr-adobe)] text-white hover:opacity-90 transition-opacity"
-        >
-          Back to home
-        </Link>
-      </div>
-    </main>
+    <div>
+      <h1>No Results Found</h1>
+      <p>
+        The page you requested could not be found. Use the navigation above to find it, or go back
+        to the <Link href="/">home page</Link>.
+      </p>
+    </div>
   )
 }
