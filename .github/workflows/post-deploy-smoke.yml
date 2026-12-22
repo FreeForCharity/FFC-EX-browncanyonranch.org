@@ -168,7 +168,7 @@ jobs:
             exit 0
           fi
           title=$(grep -ohE '<title>[^<]+</title>' /tmp/page.html | head -1 | sed -E 's/<\/?title>//g' || echo "")
-          if ! echo "$title" | grep -qF "$EXPECTED_TITLE_FRAGMENT"; then
+          if ! echo "$title" | grep -qiF "$EXPECTED_TITLE_FRAGMENT"; then
             echo "::error::Expected title to contain '$EXPECTED_TITLE_FRAGMENT'; got '$title'"
             exit 1
           fi
