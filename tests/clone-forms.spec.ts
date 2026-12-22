@@ -14,12 +14,17 @@ async function fillJoin(page: Page, level: string, donation: string) {
 
 const submitJoin = (page: Page) => page.locator('#form_join button[type="submit"]').click()
 
-test('Join tells a paying member to send the application and mail a check', async ({ page }) => {
+test('Join tells a paying member to apply and pay by PayPal or check', async ({ page }) => {
   await fillJoin(page, 'Contributing ($30.00)', '7.50')
   await submitJoin(page)
   const next = page.locator('.ffc-mail-note')
   await expect(next).toContainText('Two steps left')
-  await expect(next).toContainText('Mail your check for $37.50.')
+  await expect(next).toContainText('Pay $37.50.')
+  const href = await next.getByRole('link', { name: 'Pay $37.50 with PayPal' }).getAttribute('href')
+  const pay = new URL(href || '')
+  expect(pay.origin).toBe('https://www.paypal.com')
+  expect(pay.searchParams.get('business')).toBe('membership@browncanyonranch.org')
+  expect(pay.searchParams.get('amount')).toBe('37.50')
   await expect(next).toContainText('P.O. Box 996')
 })
 
@@ -28,7 +33,7 @@ test('Join asks a student member for no payment', async ({ page }) => {
   await submitJoin(page)
   const next = page.locator('.ffc-mail-note')
   await expect(next).toContainText('nothing to pay')
-  await expect(next).not.toContainText('check for')
+  await expect(next).not.toContainText('PayPal')
 })
 
 test('Join rejects a donation that is not an amount', async ({ page }) => {
