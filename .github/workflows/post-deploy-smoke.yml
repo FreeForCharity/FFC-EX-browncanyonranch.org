@@ -276,7 +276,8 @@ jobs:
           #                 until replaced with the charity's own campaign
           #   none        - site intentionally has no donations (suppresses the
           #                 no-donation-capability failure)
-          SMOKE_DONATION_SCOPE: ${{ vars.SMOKE_DONATION_SCOPE }}
+          # This charity takes checks by mail, on the old site too: no online giving.
+          SMOKE_DONATION_SCOPE: ${{ vars.SMOKE_DONATION_SCOPE || 'none' }}
           # Legacy (v3.2): require at least one Zeffy iframe embed specifically.
           SMOKE_REQUIRE_DONATION_EMBED: ${{ vars.SMOKE_REQUIRE_DONATION_EMBED }}
           # 'true' on template repos: their sites ARE the template default.
@@ -324,12 +325,14 @@ jobs:
             // ----- Compliance probes (DOM inspection) -----
             // 1) Footer present: any <footer> or [role="contentinfo"] with non-trivial text.
             const footer = await page.evaluate(() => {
-              const el = document.querySelector('footer, [role="contentinfo"]');
-              if (!el) return null;
+              // The copied WordPress footer comes first; the policy links are in
+              // the FFC footer after it, so read them all.
+              const els = Array.from(document.querySelectorAll('footer, [role="contentinfo"]'));
+              if (!els.length) return null;
               return {
-                tag: el.tagName.toLowerCase(),
-                text: (el.innerText || '').slice(0, 4000),
-                hrefs: Array.from(el.querySelectorAll('a[href]')).map(a => a.getAttribute('href') || ''),
+                tag: els[0].tagName.toLowerCase(),
+                text: els.map(el => el.innerText || '').join(' ').slice(0, 4000),
+                hrefs: els.flatMap(el => Array.from(el.querySelectorAll('a[href]'))).map(a => a.href),
               };
             }).catch(() => null);
 

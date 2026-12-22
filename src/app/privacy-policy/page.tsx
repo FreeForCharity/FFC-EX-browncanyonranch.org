@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { assetPath } from '@/lib/assetPath'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -44,7 +45,7 @@ export default function PrivacyPolicy() {
         <p>
           Questions about this policy? Please{' '}
           <a
-            href="/contact"
+            href={assetPath('/contact/')}
             className="text-adobe-deep underline underline-offset-4 decoration-rule hover:decoration-adobe"
           >
             contact us

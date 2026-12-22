@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { assetPath } from '@/lib/assetPath'
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -29,7 +30,7 @@ export default function TermsOfService() {
           current or complete. Please confirm time-sensitive details (program schedules, road
           conditions, hours) by{' '}
           <a
-            href="/contact"
+            href={assetPath('/contact/')}
             className="text-adobe-deep underline underline-offset-4 decoration-rule hover:decoration-adobe"
           >
             contacting us
