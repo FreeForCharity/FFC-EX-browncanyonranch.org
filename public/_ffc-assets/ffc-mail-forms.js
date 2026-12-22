@@ -4,6 +4,8 @@
 ;(function () {
   var TO = 'info@browncanyonranch.org'
   var ACCENT = '#c9511b'
+  // Same PayPal payment as the WordPress Join form: account, item name, donation type.
+  var PAYPAL_ACCOUNT = 'membership@browncanyonranch.org'
 
   function visible(el) {
     return !!(el.offsetWidth || el.offsetHeight)
@@ -34,13 +36,14 @@
     form.parentNode.insertBefore(box, form.nextSibling)
     return box
   }
-  function button(text) {
+  function button(text, href) {
     var css =
       'display:inline-block;margin:10px 10px 0 0;padding:8px 16px;border:1px solid ' +
       ACCENT +
       ';background:#fff;color:#a63f12;font:inherit;font-weight:600;cursor:pointer;text-decoration:none'
-    var el = make('button', text, css)
-    el.type = 'button'
+    var el = make(href ? 'a' : 'button', text, css)
+    if (href) el.href = href
+    else el.type = 'button'
     return el
   }
   function copyText(text, done) {
@@ -87,11 +90,44 @@
     step.appendChild(row)
     return step
   }
-  function payStep(total) {
+  function payPalUrl(message) {
+    var query = {
+      cmd: '_donations',
+      business: PAYPAL_ACCOUNT,
+      item_name: 'Brown Canyon Membership',
+      amount: message.total.replace(/[^0-9.]/g, ''),
+      currency_code: 'USD',
+      no_shipping: '1',
+      return: 'https://browncanyonranch.org/',
+      cancel_return: 'https://browncanyonranch.org/',
+    }
+    return (
+      'https://www.paypal.com/cgi-bin/webscr?' +
+      Object.keys(query)
+        .map(function (key) {
+          return key + '=' + encodeURIComponent(query[key])
+        })
+        .join('&')
+    )
+  }
+  function payStep(message) {
     var step = make('div')
-    step.appendChild(make('strong', 'Mail your check for ' + total + '. '))
+    step.appendChild(make('strong', 'Pay ' + message.total + '. '))
+    step.appendChild(document.createTextNode('Pay online with PayPal or a card, or mail a check.'))
+    var row = make('div')
+    var pay = button('Pay ' + message.total + ' with PayPal', payPalUrl(message))
+    pay.target = '_blank'
+    pay.rel = 'noopener'
+    pay.style.background = '#a63f12'
+    pay.style.color = '#fff'
+    row.appendChild(pay)
+    step.appendChild(row)
     step.appendChild(
-      document.createTextNode('Make it out to Friends of the Brown Canyon Ranch and send it to:')
+      make(
+        'p',
+        'By check: make it out to Friends of the Brown Canyon Ranch and send it to:',
+        'margin:14px 0 0;padding:0'
+      )
     )
     var address = make('div', '', 'margin-top:6px')
     ;['FBCR', 'P.O. Box 996', 'Hereford, AZ 85615'].forEach(function (line) {
@@ -110,7 +146,7 @@
       box.appendChild(heading(free ? 'One step left' : 'Two steps left'))
       var list = make('ol', '', 'margin:0;padding:0 0 0 1.3em;list-style:decimal')
       var steps = [sendStep(message, 'application')]
-      if (!free) steps.push(payStep(message.total))
+      if (!free) steps.push(payStep(message))
       steps.forEach(function (step, i) {
         var li = make('li', '', i ? 'margin-top:16px' : '')
         li.appendChild(step)
@@ -158,7 +194,7 @@
         'Membership level: ' + byId('field_2p8so'),
         'Additional donation: ' + (byId('field_kze2u') || 'none'),
         'Total: ' + total,
-        'Payment: ' + (/[1-9]/.test(total) ? 'by check, in the mail' : 'none needed'),
+        'Payment: ' + (/[1-9]/.test(total) ? 'by PayPal or check' : 'none needed'),
         '',
         'Name: ' + name,
         'Address: ' + [byId('field_hcx5e_line1'), byId('field_hcx5e_line2')].filter(Boolean).join(', '),
