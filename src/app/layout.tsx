@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import Header from '@/components/Header'
-import Footer from '@/components/Footer'
 import { faustina, lato, cantataOne } from '@/lib/fonts'
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
@@ -98,9 +96,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <Header />
         <main id="main">{children}</main>
-        <Footer />
       </body>
     </html>
   )
