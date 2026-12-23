@@ -208,10 +208,16 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
     out,
     /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script\b[^>]*>/gi,
   );
+  // The shell marks Home as the current page.
+  out = out.replace(/\saria-current=["']page["']/gi, '');
+  out = out.replace(/(<li\b[^>]*\sclass=["'])([^"']*)/gi, (m, a, names) =>
+    a + names.replace(/\b(?:current-menu-item|current_page_item)\b\s?/g, ''),
+  );
   if (route) {
+    const site = /<link\b[^>]*rel=["']canonical["'][^>]*href=["'](https:\/\/[^/"']+)/i.exec(shell);
     out = out.replace(
       /<\/title>/i,
-      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
+      () => `</title><link rel="canonical" href="${site ? site[1] : ''}/${route}${depthOverride === 0 ? '' : '/'}">`,
     );
   }
   return out;

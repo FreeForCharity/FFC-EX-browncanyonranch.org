@@ -12,7 +12,7 @@
 // version asserted in a unit test — the sitemap cannot silently fall behind
 // what is published — becomes structural here, because there is no second copy
 // of the truth to drift from.
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import type { Dirent } from 'node:fs'
 import { join } from 'node:path'
 import type { MetadataRoute } from 'next'
@@ -34,6 +34,13 @@ export const PUBLIC_DIR = join(process.cwd(), 'public')
 // out of the sitemap.
 const NOT_A_PAGE_DIR = /^[._]/
 
+// Next.js routes that exist beside the capture.
+const APP_PAGES = ['/privacy-policy', '/terms-of-service']
+
+function isRedirect(file: string): boolean {
+  return /http-equiv=["']?refresh/i.test(readFileSync(file, 'utf8'))
+}
+
 /**
  * Every directory under public/ that owns an index.html, expressed as the URL
  * path a static host serves it at ('/', '/about-us', '/a/b').
@@ -54,7 +61,7 @@ export function discoverExportedPages(dir: string = PUBLIC_DIR, prefix = ''): st
 
   const out: string[] = []
   for (const entry of entries) {
-    if (entry.isFile() && entry.name === 'index.html') {
+    if (entry.isFile() && entry.name === 'index.html' && !isRedirect(join(dir, entry.name))) {
       out.push(prefix === '' ? '/' : prefix)
     }
     if (entry.isDirectory()) {
@@ -68,7 +75,7 @@ export function discoverExportedPages(dir: string = PUBLIC_DIR, prefix = ''): st
 // Priority schema: 1.0 for the front page, 0.5 for everything else. The capture
 // carries no signal that would distinguish a section landing page from a post,
 // so inventing a finer gradient here would be decoration, not information.
-export const routes: readonly SitemapEntry[] = discoverExportedPages()
+export const routes: readonly SitemapEntry[] = [...discoverExportedPages(), ...APP_PAGES]
   .sort()
   .map((path) => ({
     path,
@@ -79,7 +86,7 @@ export const routes: readonly SitemapEntry[] = discoverExportedPages()
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   return routes.map((entry) => ({
-    url: siteUrl(entry.path),
+    url: siteUrl(entry.path === '/' ? '/' : `${entry.path}/`),
     lastModified: now,
     changeFrequency: entry.changeFrequency,
     priority: entry.priority,
