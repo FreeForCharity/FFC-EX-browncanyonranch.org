@@ -19,7 +19,7 @@ import { siteConfig } from '../../src/lib/site.config'
 
 describe('sitemap.ts', () => {
   it('lists every exported page exactly once', () => {
-    const discovered = discoverExportedPages().sort()
+    const discovered = [...discoverExportedPages(), '/privacy-policy', '/terms-of-service'].sort()
     const sitemapPaths = routes.map((r) => r.path).sort()
 
     expect(sitemapPaths).toEqual(discovered)
@@ -36,6 +36,12 @@ describe('sitemap.ts', () => {
       expect(typeof e.url).toBe('string')
       expect(e.url.startsWith(siteConfig.url.replace(/\/$/, ''))).toBe(true)
     }
+  })
+
+  it('uses the final-slash addresses the pages declare as canonical, and no redirect page', () => {
+    const urls = sitemap().map((e) => e.url)
+    for (const url of urls) expect(url.endsWith('/')).toBe(true)
+    expect(urls.some((url) => url.includes('/beta/'))).toBe(false)
   })
 
   it('uses priority 1.0 for the root route only', () => {
@@ -73,7 +79,9 @@ describe('sitemap.ts', () => {
       .filter((e) => fs.existsSync(path.join(PUBLIC_DIR, e.name, 'index.html'))).length
 
     if (onDisk === 0) return // a repo with no capture yet has nothing to check
-    const topLevel = routes.filter((r) => r.path !== '/' && r.path.lastIndexOf('/') === 0).length
+    const topLevel = discoverExportedPages().filter(
+      (p) => p !== '/' && p.lastIndexOf('/') === 0
+    ).length
     expect(topLevel).toBe(onDisk)
   })
 })

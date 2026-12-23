@@ -20,10 +20,31 @@ export default function PrivacyPolicy() {
       </header>
       <section className="mx-auto px-4 py-16 bcr-prose max-w-3xl">
         <p>
-          The Friends of the Brown Canyon Ranch respects your privacy. This website is a simple
-          static informational site. We do not collect personal data through the site, do not set
-          tracking cookies, and do not share any visitor information with third parties.
+          The Friends of the Brown Canyon Ranch respects your privacy. This page says what this
+          website does with the information you give it. We do not sell, rent, or trade it.
         </p>
+        <h2>Joining and writing to us</h2>
+        <p>
+          The Join form asks for your membership level, name, address, email, and phone. The Contact
+          form asks for your name, email, and message. This website does not store what you type. It
+          opens your own email app with your answers filled in, and they reach us only when you send
+          that email. We use them to handle your membership or answer your question.
+        </p>
+        <h2>Paying by PayPal</h2>
+        <p>
+          If you choose to pay for a membership online, you do so on PayPal&apos;s own website.
+          PayPal sends us your payment details, such as your name, email, and the amount, but not
+          your card or bank number. PayPal&apos;s privacy statement covers what it does with your
+          information. You can also pay by check through the mail.
+        </p>
+        <h2>Cookies</h2>
+        <p>
+          This website sets one cookie of its own, which remembers your answer to the cookie notice
+          for a year. It uses no visitor statistics or advertising cookies today. If visitor
+          statistics are ever added, they will run only if you accept them. You can change your
+          answer with the &quot;Cookie settings&quot; link at the bottom of the page.
+        </p>
+        <h2>Hosting and other websites</h2>
         <p>
           The site is hosted as a charitable contribution by{' '}
           <a
@@ -39,8 +60,8 @@ export default function PrivacyPolicy() {
           visitors.
         </p>
         <p>
-          If you contact us by mail or phone, we use that information only to respond to your
-          inquiry. We do not sell, rent, or share contact information.
+          We link to other websites, such as Google Maps, Facebook, and the Forest Service. Their
+          own privacy policies apply there.
         </p>
         <p>
           Questions about this policy? Please{' '}

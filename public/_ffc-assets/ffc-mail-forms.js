@@ -22,19 +22,21 @@
     if (css) el.style.cssText = css
     return el
   }
-  function panel(form, isError) {
+  function closePanel(form) {
     var old = form.parentNode.querySelector('.ffc-mail-note')
     if (old) old.remove()
-    var box = make('div', '', 'clear:both;margin:20px 0 0;line-height:1.6;outline:none')
+  }
+  function panel(form) {
+    closePanel(form)
+    var box = make(
+      'div',
+      '',
+      'clear:both;margin:20px 0 0;line-height:1.6;outline:none;padding:18px 20px;background:#f4f4f4;border-left:4px solid ' +
+        ACCENT
+    )
     box.className = 'ffc-mail-note'
-    box.setAttribute('role', isError ? 'alert' : 'status')
+    box.setAttribute('role', 'status')
     box.tabIndex = -1
-    if (isError) {
-      box.style.color = '#b3261e'
-      box.style.fontWeight = '600'
-    } else {
-      box.style.cssText += ';padding:18px 20px;background:#f4f4f4;border-left:4px solid ' + ACCENT
-    }
     form.parentNode.insertBefore(box, form.nextSibling)
     return box
   }
@@ -131,7 +133,7 @@
     return step
   }
   function showNext(form, message, isJoin) {
-    var box = panel(form, false)
+    var box = panel(form)
     if (!isJoin) {
       box.appendChild(heading('One step left'))
       box.appendChild(sendStep(message, 'message'))
@@ -156,25 +158,53 @@
     box.focus({ preventScroll: true })
     box.scrollIntoView({ block: 'center' })
   }
-  function firstProblem(form, isJoin) {
-    var fields = form.querySelectorAll('[aria-required="true"],[data-required_mark="required"]')
-    for (var i = 0; i < fields.length; i++) {
-      var f = fields[i]
-      if (!visible(f)) continue
-      if (!f.value.trim()) return [f, 'Please fill in every required field.']
-    }
+  // [field, message] for everything that needs fixing, in page order.
+  function problems(form, isJoin) {
+    var found = []
     var email = isJoin ? 'field_vwfe6' : 'et_pb_contact_email_0'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(byId(email))) {
-      return [document.getElementById(email), 'Please check the email address.']
-    }
-    var again = document.getElementById('field_conf_vwfe6')
-    if (isJoin && again && again.value.trim() !== byId(email)) {
-      return [again, 'The two email addresses do not match.']
-    }
-    if (isJoin && !/^(\$?\s*(\d[\d,]*(\.\d{0,2})?|\.\d{1,2}))?$/.test(byId('field_kze2u'))) {
-      return [document.getElementById('field_kze2u'), 'Please enter the donation as an amount, like 25.']
-    }
-    return null
+    form.querySelectorAll('input,select,textarea').forEach(function (f) {
+      if (!visible(f)) return
+      var value = f.value.trim()
+      var required =
+        f.getAttribute('aria-required') === 'true' || f.getAttribute('data-required_mark') === 'required'
+      if (required && !value) {
+        found.push([f, f.getAttribute('data-reqmsg') || f.placeholder + ' cannot be blank.'])
+      } else if (f.id === email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        found.push([f, 'Please check the email address.'])
+      } else if (f.id === 'field_conf_vwfe6' && value !== byId(email)) {
+        found.push([f, 'The two email addresses do not match.'])
+      } else if (f.id === 'field_kze2u' && !/^(\$?\s*(\d[\d,]*(\.\d{0,2})?|\.\d{1,2}))?$/.test(value)) {
+        found.push([f, 'Please enter the donation as an amount, like 25.'])
+      } else if (
+        f.id === 'field_dytvs' &&
+        (!/^[\d\s().+\-]+(\s*(x|ext\.?)\s*\d+)?$/i.test(value) || value.replace(/\D/g, '').length < 7)
+      ) {
+        found.push([f, 'Please check the phone number.'])
+      }
+    })
+    return found
+  }
+  function clearError(field) {
+    var note = document.getElementById(field.id + '_ffc_error')
+    if (note) note.remove()
+    field.removeAttribute('aria-describedby')
+    field.setAttribute('aria-invalid', 'false')
+    field.style.removeProperty('box-shadow')
+  }
+  function showErrors(found) {
+    found.forEach(function (problem) {
+      var field = problem[0]
+      var note = make('span', problem[1], 'display:block;margin:6px 0 0;color:#b3261e;font-weight:600;line-height:1.4')
+      note.id = field.id + '_ffc_error'
+      note.className = 'ffc-field-error'
+      field.insertAdjacentElement('afterend', note)
+      field.setAttribute('aria-describedby', note.id)
+      field.setAttribute('aria-invalid', 'true')
+      field.style.boxShadow = '0 0 0 2px #b3261e'
+    })
+    var first = found[0][0]
+    first.focus({ preventScroll: true })
+    first.scrollIntoView({ block: 'center' })
   }
   function joinMessage() {
     var totalEl = document.querySelector('.frm_total_formatted')
@@ -212,21 +242,36 @@
     }
   }
 
+  function isOurs(form) {
+    return !!form && (form.id === 'form_join' || form.classList.contains('et_pb_contact_form'))
+  }
+
+  // The WordPress pattern turns down common ways to write a US number.
+  var phone = document.getElementById('field_dytvs')
+  if (phone) phone.removeAttribute('pattern')
+
+  // A changed answer makes the finished message, and any PayPal amount, out of date.
+  ;['input', 'change'].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (!isOurs(e.target.form)) return
+      closePanel(e.target.form)
+      clearError(e.target)
+    })
+  })
+
   // Capture on window, so the old plugin scripts never see the submit.
   window.addEventListener(
     'submit',
     function (e) {
       var form = e.target
       var isJoin = form.id === 'form_join'
-      if (!isJoin && !form.classList.contains('et_pb_contact_form')) return
+      if (!isOurs(form)) return
       e.preventDefault()
       e.stopImmediatePropagation()
-      var problem = firstProblem(form, isJoin)
-      if (problem) {
-        panel(form, true).textContent = problem[1]
-        problem[0].focus()
-        return
-      }
+      closePanel(form)
+      form.querySelectorAll('input,select,textarea').forEach(clearError)
+      var found = problems(form, isJoin)
+      if (found.length) return showErrors(found)
       var message = isJoin ? joinMessage() : contactMessage()
       message.href =
         'mailto:' +
