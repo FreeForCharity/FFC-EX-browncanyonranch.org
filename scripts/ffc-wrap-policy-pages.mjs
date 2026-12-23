@@ -188,7 +188,7 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
   const depth = depthOverride ?? (route ? String(route).split('/').filter(Boolean).length : 0);
   if (!body || !region) return null;
   const block =
-    `<div id="${WRAP_MARKER}" style="max-width:860px;margin:40px auto;padding:0 20px;` +
+    `<div id="${WRAP_MARKER}" style="width:80%;max-width:860px;margin:40px auto;padding:0;` +
     `line-height:1.7">${body}</div>`;
   // Lift only the shell's own URLs; the policy body's links are root-relative.
   let out =
@@ -213,6 +213,8 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
   out = out.replace(/(<li\b[^>]*\sclass=["'])([^"']*)/gi, (m, a, names) =>
     a + names.replace(/\b(?:current-menu-item|current_page_item)\b\s?/g, ''),
   );
+  const own = String(policyHtml).match(/<meta\b[^>]*name=["'](?:description|robots)["'][^>]*>/gi) || [];
+  out = out.replace(/<\/title>/i, () => `</title>${own.join('')}`);
   if (route) {
     const site = /<link\b[^>]*rel=["']canonical["'][^>]*href=["'](https:\/\/[^/"']+)/i.exec(shell);
     out = out.replace(
@@ -234,7 +236,7 @@ export function wrapNotFoundPage(shellHtml, notFoundHtml) {
   return (
     wrapped &&
     wrapped.replace(
-      'max-width:860px;margin:40px auto;padding:0 20px;',
+      'width:80%;max-width:860px;margin:40px auto;padding:0;',
       'width:80%;max-width:1080px;min-height:260px;margin:0 auto;padding:58px 0;',
     )
   );

@@ -18,8 +18,9 @@
     .toLowerCase()
     .replace(/index\.(html?|php)$/, '')
     .replace(/^\/+|\/+$/g, '')
-  if (!path) return
-  var to = OLD[path]
+  // An empty path is the home page, unless the address named index.php.
+  if (!path && (here === base || /index\.html$/i.test(here))) return
+  var to = path ? OLD[path] : ''
   if (to === undefined) {
     var last = path.split('/').pop()
     var hit = PAGES.concat(EXTRA).filter(function (page) {

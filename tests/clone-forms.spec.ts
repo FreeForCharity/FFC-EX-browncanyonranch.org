@@ -138,6 +138,7 @@ test('Old and near-miss addresses reach the right page', async ({ page }) => {
   for (const [old, now] of [
     ['/JOIN/', '/join/'],
     ['/home/', '/'],
+    ['/index.php', '/'],
     ['/visitor/', '/visitors/'],
     ['/feed/', '/feed.xml'],
     [

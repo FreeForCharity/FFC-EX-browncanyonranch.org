@@ -256,6 +256,8 @@
       if (!isOurs(e.target.form)) return
       closePanel(e.target.form)
       clearError(e.target)
+      var again = e.target.id === 'field_vwfe6' && document.getElementById('field_conf_vwfe6')
+      if (again) clearError(again)
     })
   })
 
