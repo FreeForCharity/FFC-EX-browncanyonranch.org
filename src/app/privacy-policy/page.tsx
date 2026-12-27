@@ -40,9 +40,11 @@ export default function PrivacyPolicy() {
         <h2>Cookies</h2>
         <p>
           This website sets one cookie of its own, which remembers your answer to the cookie notice
-          for a year. It uses no visitor statistics or advertising cookies today. If visitor
-          statistics are ever added, they will run only if you accept them. You can change your
-          answer with the &quot;Cookie settings&quot; link at the bottom of the page.
+          for a year. It also uses Google Analytics, loaded through Google Tag Manager, to count
+          visits and see which pages people use. Google Analytics sets its own cookies. In the
+          European Economic Area, the UK, and Switzerland, it sets them only if you accept.
+          Elsewhere, it sets them unless you decline. We use no advertising cookies. You can change
+          your answer with the &quot;Cookie settings&quot; link at the bottom of the page.
         </p>
         <h2>Hosting and other websites</h2>
         <p>
